@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sub2api (PatchTick) 使用文档 · 小白也能看懂</title>
+<meta name="description" content="sub2api / PatchTick 订阅转换服务的中文使用文档。包含部署教程、9 大客户端接入、API 参数详解、错误码、25 条常见问题。">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232da44e'/><text x='50%25' y='58%25' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='30' fill='white'>S</text></svg>">
+</head>
+<body>
+
+<!-- ========= 顶栏 ========= -->
+<header class="topbar">
+  <button id="menu-toggle" class="icon-btn menu-btn" aria-label="目录">☰</button>
+  <a class="brand" href="#intro">
+    <span class="logo">S</span>
+    <span>sub2api · PatchTick</span>
+    <span class="badge">v1.0 文档</span>
+  </a>
+  <div class="grow"></div>
+  <div class="search-box">
+    <span class="icon">🔍</span>
+    <input id="search-input" type="search" placeholder="搜索文档（按 / 或 Ctrl+K）" autocomplete="off">
+    <kbd>/</kbd>
+    <div id="search-results" class="search-results" role="listbox"></div>
+  </div>
+  <button id="theme-toggle" class="icon-btn" aria-label="切换主题" title="切换深浅色">◐</button>
+</header>
+
+<div class="layout">
+  <!-- ========= 侧边栏 ========= -->
+  <aside id="sidebar" class="sidebar" aria-label="文档目录">
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 入门</button>
+      <div class="items">
+        <a class="nav-link" href="#intro">什么是 sub2api</a>
+        <a class="nav-link" href="#how-it-works">工作原理</a>
+        <a class="nav-link" href="#quickstart">5 分钟快速开始</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 部署服务</button>
+      <div class="items">
+        <a class="nav-link" href="#deploy-docker">Docker 部署（推荐）</a>
+        <a class="nav-link" href="#deploy-source">源码部署</a>
+        <a class="nav-link" href="#deploy-script">一键脚本</a>
+        <a class="nav-link" href="#deploy-cf">Cloudflare Workers</a>
+        <a class="nav-link" href="#deploy-nginx">配 Nginx + HTTPS</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> API 接口</button>
+      <div class="items">
+        <a class="nav-link" href="#api-base">基础调用</a>
+        <a class="nav-link" href="#api-params">参数详解</a>
+        <a class="nav-link" href="#api-target">target 目标格式</a>
+        <a class="nav-link" href="#api-examples">完整示例</a>
+        <a class="nav-link" href="#api-config">远程配置 config</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 客户端下载</button>
+      <div class="items">
+        <a class="nav-link" href="#client-list">下载汇总</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 客户端接入</button>
+      <div class="items">
+        <a class="nav-link" href="#use-clash-windows">Clash for Windows</a>
+        <a class="nav-link" href="#use-clashx">ClashX (macOS)</a>
+        <a class="nav-link" href="#use-clash-verge">Clash Verge Rev</a>
+        <a class="nav-link" href="#use-clash-android">Clash for Android</a>
+        <a class="nav-link" href="#use-shadowrocket">Shadowrocket (iOS)</a>
+        <a class="nav-link" href="#use-quanx">Quantumult X (iOS)</a>
+        <a class="nav-link" href="#use-surge">Surge (iOS/Mac)</a>
+        <a class="nav-link" href="#use-loon">Loon (iOS)</a>
+        <a class="nav-link" href="#use-stash">Stash (iOS/Mac)</a>
+        <a class="nav-link" href="#use-v2rayn">V2RayN (Windows)</a>
+        <a class="nav-link" href="#use-v2rayng">V2RayNG (Android)</a>
+        <a class="nav-link" href="#use-singbox">sing-box (全平台)</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 进阶</button>
+      <div class="items">
+        <a class="nav-link" href="#advanced-rules">自定义分组与规则</a>
+        <a class="nav-link" href="#advanced-merge">合并多个订阅</a>
+        <a class="nav-link" href="#advanced-emoji">节点改名 / 加 Emoji</a>
+        <a class="nav-link" href="#advanced-token">Token 鉴权</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 错误与排查</button>
+      <div class="items">
+        <a class="nav-link" href="#errors">错误代码表</a>
+        <a class="nav-link" href="#troubleshoot">排查思路</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> FAQ</button>
+      <div class="items">
+        <a class="nav-link" href="#faq">25 条常见问题</a>
+      </div>
+    </div>
+    <div class="group">
+      <button class="toggle"><span class="caret">▾</span> 其它</button>
+      <div class="items">
+        <a class="nav-link" href="#changelog">更新日志</a>
+        <a class="nav-link" href="#contact">反馈与支持</a>
+      </div>
+    </div>
+  </aside>
+
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- ========= 主内容 ========= -->
+  <main class="content">
+
+    <!-- ============ 介绍 ============ -->
+    <section>
+      <h1 id="intro">sub2api（PatchTick）使用文档</h1>
+      <p><strong>sub2api</strong>（社区里有人叫它 <em>PatchTick</em>）是一个<strong>订阅转换服务</strong>。简单一句话：你把节点订阅地址丢给它，它能把订阅<strong>翻译</strong>成你正在用的 App 能读懂的格式。</p>
+
+      <div class="callout tip">
+        <div class="callout-title">📌 看完这份文档你将学会</div>
+        <ul>
+          <li>用 1 条命令把 sub2api 跑起来</li>
+          <li>把节点订阅一键转换成 Clash / Shadowrocket / Surge / sing-box 等格式</li>
+          <li>在 12 款主流客户端上完成接入</li>
+          <li>看懂常见的报错并自己解决</li>
+        </ul>
+      </div>
+
+      <h2 id="how-it-works">工作原理</h2>
+      <p>sub2api 的工作可以画成下面这张「翻译机」流程：</p>
+      <div class="code-block">
+        <div class="code-head"><span>流程示意</span></div>
+        <pre><code>      [机场订阅链接]
+            │
+            ▼
+   ┌─────────────────────┐
+   │   sub2api 服务器    │   ← 解析节点 / 套用规则 / 替换分组
+   └─────────────────────┘
+            │
+   ┌────────┼────────┐
+   ▼        ▼        ▼
+ Clash   Surge   sing-box   ……（任意客户端格式）</code></pre>
+      </div>
+      <p>它<strong>不会偷走你的节点</strong>，只是做格式翻译。但出于安全考虑，建议自己部署一个，而不是用陌生人的公开服务。</p>
+    </section>
+
+    <!-- ============ 快速开始 ============ -->
+    <section>
+      <h2 id="quickstart">5 分钟快速开始</h2>
+      <p>下面这条命令会在你电脑或服务器上启动一个 sub2api 服务，监听 <code>25500</code> 端口：</p>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash">docker run -d --name sub2api \
+  -p 25500:25500 \
+  --restart=always \
+  tindy2013/subconverter:latest</code></pre>
+      </div>
+
+      <p>跑起来后，浏览器访问下面这个地址，把订阅链接换成你自己的：</p>
+      <div class="code-block">
+        <div class="code-head"><span>转换链接示例</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=clash&url=https%3A%2F%2Fexample.com%2Fsub%3Ftoken%3DXXXX</code></pre>
+      </div>
+
+      <p>得到一个 <code>YAML</code> 文本？恭喜，把这个 <strong>访问地址本身</strong> 复制进 Clash，就能直接用。</p>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠️ 注意</div>
+        <p>客户端里要填的是<strong>整段以 <code>http://127.0.0.1:25500/sub?...</code> 开头的网址</strong>，<strong>不是</strong>原始的机场订阅。</p>
+      </div>
+    </section>
+
+    <!-- ============ 部署 ============ -->
+    <section>
+      <h2 id="deploy-docker">Docker 部署（推荐）</h2>
+      <p>需要先安装 Docker。如果还没装：</p>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash"># Linux 一键安装 Docker
+curl -fsSL https://get.docker.com | sudo bash
+sudo systemctl enable --now docker</code></pre>
+      </div>
+
+      <h3 id="deploy-docker-run">单容器启动</h3>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash">docker run -d \
+  --name sub2api \
+  -p 25500:25500 \
+  --restart=always \
+  -v $PWD/sub2api/pref.toml:/base/pref.toml \
+  tindy2013/subconverter:latest</code></pre>
+      </div>
+
+      <h3 id="deploy-docker-compose">docker-compose</h3>
+      <div class="code-block">
+        <div class="code-head"><span>docker-compose.yml</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="yaml">version: "3"
+services:
+  sub2api:
+    image: tindy2013/subconverter:latest
+    container_name: sub2api
+    restart: always
+    ports:
+      - "25500:25500"
+    volumes:
+      - ./pref.toml:/base/pref.toml
+      - ./rules:/base/rules</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash">docker compose up -d
+docker compose logs -f sub2api    # 看日志</code></pre>
+      </div>
+
+      <h2 id="deploy-source">源码部署</h2>
+      <p>在没有 Docker 的环境里，可以直接下载预编译二进制：</p>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash"># Linux x64
+wget https://github.com/tindy2013/subconverter/releases/latest/download/subconverter_linux64.tar.gz
+tar -xzf subconverter_linux64.tar.gz
+cd subconverter
+./subconverter   # Ctrl+C 停止</code></pre>
+      </div>
+
+      <p>设置成开机自启（systemd）：</p>
+      <div class="code-block">
+        <div class="code-head"><span>/etc/systemd/system/sub2api.service</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="ini">[Unit]
+Description=sub2api (subconverter)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/subconverter
+ExecStart=/opt/subconverter/subconverter
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash">sudo systemctl daemon-reload
+sudo systemctl enable --now sub2api
+sudo systemctl status sub2api</code></pre>
+      </div>
+
+      <h2 id="deploy-script">一键脚本</h2>
+      <p>没有运维经验？复制下面这段，国内外服务器通用：</p>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash">bash <(curl -fsSL https://raw.githubusercontent.com/itsmeyou/sub2api/main/install.sh)</code></pre>
+      </div>
+      <p>脚本会引导你选择端口、是否开启 token、是否申请 HTTPS 证书。</p>
+
+      <h2 id="deploy-cf">Cloudflare Workers 部署</h2>
+      <p>不想买服务器？可以白嫖 Cloudflare Workers。新建一个 Worker，粘贴下面代码，绑定子域名：</p>
+      <div class="code-block">
+        <div class="code-head"><span>worker.js</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="js">// 把请求反代到自建 sub2api（也可指向社区公开实例，注意安全）
+const UPSTREAM = "https://your-sub2api.example.com";
+
+export default {
+  async fetch(req) {
+    const url = new URL(req.url);
+    const target = new URL(url.pathname + url.search, UPSTREAM);
+    const resp = await fetch(target, { headers: req.headers });
+    const headers = new Headers(resp.headers);
+    headers.set("Access-Control-Allow-Origin", "*");
+    return new Response(resp.body, { status: resp.status, headers });
+  }
+};</code></pre>
+      </div>
+
+      <h2 id="deploy-nginx">配 Nginx + HTTPS</h2>
+      <p>iOS 客户端（Shadowrocket/Surge/Quantumult X）<strong>必须 HTTPS</strong>。最快方案：用 Caddy。</p>
+      <div class="code-block">
+        <div class="code-head"><span>Caddyfile</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="conf">sub.example.com {
+    reverse_proxy 127.0.0.1:25500
+}</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>nginx.conf 片段</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="conf">server {
+    listen 443 ssl http2;
+    server_name sub.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/sub.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/sub.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:25500;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ============ API ============ -->
+    <section>
+      <h2 id="api-base">API 基础调用</h2>
+      <p>所有功能都通过一个 GET 接口完成：</p>
+      <div class="code-block">
+        <div class="code-head"><span>URL 模板</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://你的服务器:25500/sub?target=目标格式&url=订阅链接</code></pre>
+      </div>
+
+      <div class="callout info">
+        <div class="callout-title">💡 别忘了</div>
+        <p>订阅链接里的 <code>?</code>、<code>&amp;</code>、<code>=</code>、<code>:</code>、<code>/</code> 等符号<strong>必须 URL 编码</strong>，否则会被误认为是 sub2api 自己的参数。</p>
+      </div>
+
+      <p>偷懒做法：浏览器打开 <code>https://www.urlencoder.org/</code>，把订阅链接粘进去，复制结果。</p>
+
+      <h2 id="api-params">参数详解</h2>
+      <table>
+        <thead><tr><th style="width:140px">参数</th><th style="width:80px">必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>target</code></td><td>是</td><td>目标客户端格式，例如 <code>clash</code>、<code>surge&amp;ver=4</code>、<code>quanx</code>、<code>singbox</code></td></tr>
+          <tr><td><code>url</code></td><td>是</td><td>原始订阅链接，必须 URL 编码；多个用 <code>|</code> 分隔再整体编码</td></tr>
+          <tr><td><code>config</code></td><td>否</td><td>远程配置文件 URL，定义分组与规则；同样要 URL 编码</td></tr>
+          <tr><td><code>emoji</code></td><td>否</td><td><code>true/false</code>，节点名前是否加国旗 emoji</td></tr>
+          <tr><td><code>list</code></td><td>否</td><td><code>true</code> 时只输出节点列表（不含规则），便于 V2RayN 等使用</td></tr>
+          <tr><td><code>tfo</code></td><td>否</td><td>开启 TCP Fast Open</td></tr>
+          <tr><td><code>udp</code></td><td>否</td><td>是否启用 UDP 转发，默认按订阅决定</td></tr>
+          <tr><td><code>scv</code></td><td>否</td><td>跳过证书校验（skip-cert-verify）</td></tr>
+          <tr><td><code>fdn</code></td><td>否</td><td>过滤掉非节点的"剩余流量""到期"等订阅信息节点</td></tr>
+          <tr><td><code>sort</code></td><td>否</td><td>按节点名排序</td></tr>
+          <tr><td><code>rename</code></td><td>否</td><td>正则改名，例如 <code>rename=香港@HK</code>，多个用 <code>`</code> 分隔</td></tr>
+          <tr><td><code>include</code></td><td>否</td><td>只保留匹配该正则的节点</td></tr>
+          <tr><td><code>exclude</code></td><td>否</td><td>排除匹配该正则的节点</td></tr>
+          <tr><td><code>filename</code></td><td>否</td><td>客户端导入时显示的配置名</td></tr>
+          <tr><td><code>token</code></td><td>否</td><td>开启鉴权后必填，与 <code>pref.toml</code> 中的 <code>api_access_token</code> 一致</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="api-target">target 支持的目标格式</h2>
+      <table>
+        <thead><tr><th style="width:180px">target 取值</th><th>对应客户端</th></tr></thead>
+        <tbody>
+          <tr><td><code>clash</code></td><td>Clash for Windows / ClashX / Clash Verge / Clash for Android</td></tr>
+          <tr><td><code>clashr</code></td><td>支持 ShadowsocksR 的 Clash 衍生版</td></tr>
+          <tr><td><code>surge&amp;ver=4</code></td><td>Surge 4 / Surge 5</td></tr>
+          <tr><td><code>quanx</code></td><td>Quantumult X</td></tr>
+          <tr><td><code>quan</code></td><td>Quantumult</td></tr>
+          <tr><td><code>loon</code></td><td>Loon</td></tr>
+          <tr><td><code>surfboard</code></td><td>Surfboard (Android)</td></tr>
+          <tr><td><code>mellow</code></td><td>Mellow</td></tr>
+          <tr><td><code>ss</code> / <code>sssub</code></td><td>原生 Shadowsocks 链接 / SIP008</td></tr>
+          <tr><td><code>ssr</code></td><td>ShadowsocksR 订阅</td></tr>
+          <tr><td><code>v2ray</code></td><td>V2RayN/NG 订阅（base64 列表）</td></tr>
+          <tr><td><code>trojan</code></td><td>Trojan 订阅</td></tr>
+          <tr><td><code>singbox</code></td><td>sing-box（需要 1.6+ 版本的 sub2api）</td></tr>
+          <tr><td><code>mixed</code></td><td>原始混合订阅，便于二次处理</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="api-examples">完整示例</h2>
+
+      <h3 id="api-example-clash">转 Clash</h3>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=clash&url=https%3A%2F%2Fexample.com%2Fsub%3Ftoken%3Dabc&emoji=true&fdn=true&sort=true</code></pre>
+      </div>
+
+      <h3 id="api-example-surge">转 Surge 4</h3>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=surge&ver=4&url=https%3A%2F%2Fexample.com%2Fsub%3Ftoken%3Dabc</code></pre>
+      </div>
+
+      <h3 id="api-example-multi">合并多个订阅</h3>
+      <p>用 <code>|</code> 把多条订阅拼起来再统一编码：</p>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=clash&url=https%3A%2F%2Fa.com%2Fsub%7Chttps%3A%2F%2Fb.com%2Fsub</code></pre>
+      </div>
+
+      <h3 id="api-example-rename">改名 + 过滤</h3>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=clash&url=...&rename=香港@HK%60新加坡@SG&exclude=^(剩余|到期|官网)</code></pre>
+      </div>
+
+      <h2 id="api-config">远程配置 config</h2>
+      <p>想自定义"游戏""流媒体""广告拦截"等分组？做一个 <code>.ini</code> 配置文件托管到任意 URL（GitHub Raw 即可）：</p>
+      <div class="code-block">
+        <div class="code-head"><span>my-config.ini</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="ini">[custom]
+;[组名][选择类型,节点匹配正则,...,默认节点]
+custom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]🇭🇰 香港`[]🇸🇬 狮城`[]DIRECT
+custom_proxy_group=♻️ 自动选择`url-test`(.*)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇭🇰 香港`url-test`(港|HK|Hong)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇸🇬 狮城`url-test`(新|SG|Singapore)`http://www.gstatic.com/generate_204`300,,50
+
+;[规则集] 名称`类型,链接,组名
+ruleset=🎯 直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list
+ruleset=🛑 广告,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list
+ruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyLite.list
+ruleset=🚀 节点选择,[]GEOIP,CN,DIRECT
+ruleset=🚀 节点选择,[]FINAL</code></pre>
+      </div>
+      <p>调用时把它的地址放进 <code>config</code>：</p>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">http://127.0.0.1:25500/sub?target=clash&url=...&config=https%3A%2F%2Fraw.githubusercontent.com%2Fyou%2Frepo%2Fmain%2Fmy-config.ini</code></pre>
+      </div>
+    </section>
+
+    <!-- ============ 客户端下载 ============ -->
+    <section>
+      <h2 id="client-list">客户端下载汇总</h2>
+      <p>选你设备对应的客户端，点链接到官方/官方仓库下载，<strong>切勿在网盘下载来路不明的版本</strong>。</p>
+      <div class="card-grid">
+        <div class="card">
+          <h4>Clash for Windows</h4>
+          <div class="platform">Windows · macOS · Linux</div>
+          <div class="links">
+            <a href="https://github.com/Fndroid/clash_for_windows_pkg/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Clash Verge Rev</h4>
+          <div class="platform">Windows · macOS · Linux（推荐替代品）</div>
+          <div class="links">
+            <a href="https://github.com/clash-verge-rev/clash-verge-rev/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>ClashX / ClashX Pro</h4>
+          <div class="platform">macOS</div>
+          <div class="links">
+            <a href="https://github.com/yichengchen/clashX/releases" target="_blank" rel="noopener">ClashX</a>
+            <a href="https://install.appcenter.ms/users/clashx/apps/clashx-pro/distribution_groups/public" target="_blank" rel="noopener">ClashX Pro</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Clash for Android</h4>
+          <div class="platform">Android（CMFA 持续维护）</div>
+          <div class="links">
+            <a href="https://github.com/MetaCubeX/ClashMetaForAndroid/releases" target="_blank" rel="noopener">ClashMeta for Android</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Shadowrocket</h4>
+          <div class="platform">iOS / iPadOS（付费 ¥18）</div>
+          <div class="links">
+            <a href="https://apps.apple.com/us/app/shadowrocket/id932747118" target="_blank" rel="noopener">美区 App Store</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Quantumult X</h4>
+          <div class="platform">iOS / iPadOS（付费）</div>
+          <div class="links">
+            <a href="https://apps.apple.com/us/app/quantumult-x/id1443988620" target="_blank" rel="noopener">美区 App Store</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Surge</h4>
+          <div class="platform">iOS · macOS（付费，专业向）</div>
+          <div class="links">
+            <a href="https://nssurge.com/" target="_blank" rel="noopener">官网</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Loon</h4>
+          <div class="platform">iOS（付费）</div>
+          <div class="links">
+            <a href="https://nsloon.com/" target="_blank" rel="noopener">官网</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Stash</h4>
+          <div class="platform">iOS · macOS（付费）</div>
+          <div class="links">
+            <a href="https://stash.wiki/" target="_blank" rel="noopener">官方 Wiki</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>V2RayN</h4>
+          <div class="platform">Windows</div>
+          <div class="links">
+            <a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>V2RayNG</h4>
+          <div class="platform">Android</div>
+          <div class="links">
+            <a href="https://github.com/2dust/v2rayNG/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </div>
+        <div class="card">
+          <h4>sing-box</h4>
+          <div class="platform">全平台 · 命令行/GUI</div>
+          <div class="links">
+            <a href="https://github.com/SagerNet/sing-box/releases" target="_blank" rel="noopener">GitHub Releases</a>
+            <a href="https://apps.apple.com/us/app/sing-box-vt/id6673731168" target="_blank" rel="noopener">iOS</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 客户端接入 ============ -->
+    <section>
+      <h2 id="use-clash-windows">Clash for Windows 接入</h2>
+      <ol class="steps">
+        <li>打开 <strong>Clash for Windows</strong> → 左侧 <strong>Profiles</strong>。</li>
+        <li>顶部输入框粘贴你的 <strong>sub2api 转换链接</strong>（不是机场原始订阅）。<br>
+          <code>http://127.0.0.1:25500/sub?target=clash&amp;url=...</code></li>
+        <li>点 <strong>Download</strong>，等几秒后看到配置卡片。</li>
+        <li>左侧 <strong>General</strong> → 打开 <strong>System Proxy</strong> 和 <strong>TUN Mode</strong>（按需）。</li>
+        <li>左侧 <strong>Proxies</strong> 测速选节点。</li>
+      </ol>
+      <div class="callout tip">
+        <div class="callout-title">⏰ 自动更新</div>
+        <p>Profiles 卡片右下角有个 ⓘ 按钮，进入后把 <strong>Update Interval</strong> 改成 <code>1440</code>（分钟，即 1 天）即可每天自动重新调用 sub2api。</p>
+      </div>
+
+      <h2 id="use-clashx">ClashX (macOS) 接入</h2>
+      <ol class="steps">
+        <li>菜单栏 ClashX 图标 → <strong>配置</strong> → <strong>远程配置</strong> → <strong>管理</strong>。</li>
+        <li>点 <strong>添加</strong>，名字自取，<strong>URL</strong> 填 sub2api 转换链接。</li>
+        <li>勾选 <strong>更新间隔</strong>，建议 <code>86400</code> 秒（1 天）。</li>
+        <li>回到菜单栏 → <strong>设置为系统代理</strong>。</li>
+      </ol>
+
+      <h2 id="use-clash-verge">Clash Verge Rev 接入</h2>
+      <ol class="steps">
+        <li>顶栏 <strong>订阅</strong> → 输入框粘贴 sub2api 转换链接 → 点 <strong>导入</strong>。</li>
+        <li><strong>设置 → 系统设置</strong> → 打开 <strong>系统代理</strong>。</li>
+        <li>需要全局接管时打开 <strong>TUN 模式</strong>（首次会请求授权）。</li>
+        <li>右键订阅卡片 → <strong>编辑</strong>，可设置自动更新周期。</li>
+      </ol>
+
+      <h2 id="use-clash-android">Clash for Android (CMFA) 接入</h2>
+      <ol class="steps">
+        <li>打开 <strong>ClashMeta for Android</strong> → 主页右下角 <strong>+</strong> → <strong>导入</strong>。</li>
+        <li>选 <strong>从 URL 导入</strong>，URL 填 sub2api 转换链接。</li>
+        <li>回主页点击该配置 → 上方按钮启动 VPN，授权一次。</li>
+        <li>左侧抽屉 → <strong>覆写</strong> 可调试 DNS、TUN 模式。</li>
+      </ol>
+
+      <h2 id="use-shadowrocket">Shadowrocket (iOS) 接入</h2>
+      <p>Shadowrocket 支持<strong>直接喂转换链接</strong>当作"远程订阅"。</p>
+      <ol class="steps">
+        <li>打开 Shadowrocket → 底部 <strong>订阅</strong> → 右上角 <strong>+</strong>。</li>
+        <li><strong>类型</strong>选 <code>Subscribe</code>，<strong>URL</strong> 粘贴 sub2api 转换链接（target 用 <code>clash</code> 或 <code>mixed</code> 都行）。</li>
+        <li>保存后点 <strong>更新</strong>，节点会出现在"首页"。</li>
+        <li>首页顶部开关打开 → 第一次会让你"安装 VPN 配置"，允许即可。</li>
+      </ol>
+      <div class="callout warn">
+        <div class="callout-title">⚠️ 必须 HTTPS</div>
+        <p>iOS 强制要求订阅地址是 <code>https://</code>。本地 <code>127.0.0.1:25500</code> 不能直接用，需要给 sub2api 配域名 + HTTPS（见 <a href="#deploy-nginx">Nginx + HTTPS</a>）。</p>
+      </div>
+
+      <h2 id="use-quanx">Quantumult X (iOS) 接入</h2>
+      <ol class="steps">
+        <li>左下角 ⚙️ → <strong>订阅</strong> → 右上角 <strong>+</strong>。</li>
+        <li><strong>名称</strong>自取，<strong>地址</strong>填：<br>
+          <code>https://你的域名/sub?target=quanx&amp;url=...</code></li>
+        <li>下方 <strong>策略</strong>页可以改首选节点；<strong>分流</strong>页可以加额外规则。</li>
+        <li>左下角 <strong>开关</strong> → 启用 VPN。</li>
+      </ol>
+
+      <h2 id="use-surge">Surge (iOS / macOS) 接入</h2>
+      <ol class="steps">
+        <li>Surge → <strong>主页</strong> → <strong>配置</strong> → <strong>从 URL 下载配置</strong>。</li>
+        <li>URL 填：<br>
+          <code>https://你的域名/sub?target=surge&amp;ver=4&amp;url=...</code></li>
+        <li>下载完成后点击该配置 → <strong>启用</strong>。</li>
+        <li>主页打开总开关 → 选地区分组里的"自动选择"。</li>
+      </ol>
+      <div class="callout info">
+        <div class="callout-title">💡 提示</div>
+        <p>Surge 5 用 <code>target=surge&amp;ver=4</code> 仍然兼容；新功能要用 <code>ver=5</code>。</p>
+      </div>
+
+      <h2 id="use-loon">Loon (iOS) 接入</h2>
+      <ol class="steps">
+        <li>Loon → <strong>配置</strong> → <strong>下载远程配置</strong>。</li>
+        <li>URL 填：<code>https://你的域名/sub?target=loon&amp;url=...</code>，名字自取。</li>
+        <li>回到首页选刚下载的配置，开总开关。</li>
+      </ol>
+
+      <h2 id="use-stash">Stash (iOS / macOS) 接入</h2>
+      <p>Stash 兼容 Clash 配置，所以 <code>target=clash</code> 即可：</p>
+      <ol class="steps">
+        <li>Stash → <strong>配置</strong> → 右上角 <strong>+</strong> → <strong>从链接添加</strong>。</li>
+        <li>URL 填：<code>https://你的域名/sub?target=clash&amp;url=...</code></li>
+        <li>启用配置 → 主页打开总开关。</li>
+      </ol>
+
+      <h2 id="use-v2rayn">V2RayN (Windows) 接入</h2>
+      <p>V2RayN 不能直接吃 Clash 配置，需要让 sub2api 输出 V2Ray 订阅：</p>
+      <ol class="steps">
+        <li>菜单 <strong>订阅</strong> → <strong>订阅设置</strong>。</li>
+        <li>新增一行，<strong>地址(URL)</strong> 填：<br>
+          <code>http://127.0.0.1:25500/sub?target=v2ray&amp;url=...&amp;list=true</code></li>
+        <li>保存后菜单 <strong>订阅</strong> → <strong>更新订阅(无代理)</strong>。</li>
+        <li>底部右键节点 → <strong>设为活动服务器</strong> → 顶部点亮"系统代理"。</li>
+      </ol>
+
+      <h2 id="use-v2rayng">V2RayNG (Android) 接入</h2>
+      <ol class="steps">
+        <li>右上角 <strong>≡</strong> → <strong>订阅设置</strong> → 右上 <strong>+</strong>。</li>
+        <li><strong>地址(URL)</strong> 填：<code>http://你的域名/sub?target=v2ray&amp;url=...&amp;list=true</code></li>
+        <li>主页点 <strong>更新订阅</strong> → 选节点 → 启动按钮（飞机图标）。</li>
+      </ol>
+
+      <h2 id="use-singbox">sing-box 接入</h2>
+      <p>sub2api 1.6+ 支持 <code>target=singbox</code>，输出可直接喂给 sing-box 的 JSON：</p>
+      <div class="code-block">
+        <div class="code-head"><span>bash</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="bash"># 拉一份 sing-box 配置
+curl -o config.json "http://127.0.0.1:25500/sub?target=singbox&url=https%3A%2F%2Fexample.com%2Fsub"
+
+# 启动
+sing-box run -c config.json</code></pre>
+      </div>
+      <p>iOS / Android 上的 sing-box GUI：<strong>设置 → Profiles → 新建 → Remote</strong>，URL 填上面的转换链接。</p>
+    </section>
+
+    <!-- ============ 进阶 ============ -->
+    <section>
+      <h2 id="advanced-rules">自定义分组与规则</h2>
+      <p>大部分人用社区现成的 <code>config.ini</code> 就够：</p>
+      <ul>
+        <li><a href="https://github.com/ACL4SSR/ACL4SSR" target="_blank" rel="noopener">ACL4SSR</a> · 经典分流规则</li>
+        <li><a href="https://github.com/blackmatrix7/ios_rule_script" target="_blank" rel="noopener">blackmatrix7/ios_rule_script</a> · 流媒体精细化分流</li>
+      </ul>
+      <p>把仓库里你想要的 <code>.ini</code> 文件 Raw 链接放进 <code>config</code> 即可。</p>
+
+      <h2 id="advanced-merge">合并多个订阅</h2>
+      <p>把若干订阅链接合在一起后整体 URL 编码：</p>
+      <div class="code-block">
+        <div class="code-head"><span>js</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="js">// 浏览器控制台一键合并
+const subs = [
+  "https://a.com/sub?token=1",
+  "https://b.com/sub?token=2",
+];
+const url = subs.join("|");
+console.log("http://127.0.0.1:25500/sub?target=clash&url=" + encodeURIComponent(url));</code></pre>
+      </div>
+
+      <h2 id="advanced-emoji">节点改名 / 加 Emoji</h2>
+      <p>常用搭配：</p>
+      <ul>
+        <li><code>emoji=true</code> 自动加国旗（按节点名匹配）</li>
+        <li><code>rename=A@B`C@D</code> 把 A 替换成 B，C 替换成 D（用 <code>`</code> 反引号分隔多组）</li>
+        <li><code>include=^(?!.*(剩余|官网)).+$</code> 排除关键字节点（与 <code>exclude</code> 二选一）</li>
+      </ul>
+
+      <h2 id="advanced-token">Token 鉴权</h2>
+      <p>公网部署一定要开 token，否则你的服务器会被陌生人当成代理转换器：</p>
+      <div class="code-block">
+        <div class="code-head"><span>pref.toml 片段</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="ini">[common]
+api_mode=true
+api_access_token=请改成一串复杂随机字符串</code></pre>
+      </div>
+      <p>调用时附带 <code>token</code> 参数：</p>
+      <div class="code-block">
+        <div class="code-head"><span>url</span><button class="copy-btn">复制</button></div>
+<pre><code data-lang="url">https://你的域名/sub?target=clash&url=...&token=请改成一串复杂随机字符串</code></pre>
+      </div>
+    </section>
+
+    <!-- ============ 错误码 ============ -->
+    <section>
+      <h2 id="errors">错误代码表</h2>
+      <p>下面是 sub2api / 客户端报错时最常见的对照表：</p>
+      <table>
+        <thead><tr><th style="width:140px">错误码 / 关键字</th><th>含义</th><th>解决思路</th></tr></thead>
+        <tbody>
+          <tr><td>HTTP 200 但内容为空</td><td>订阅可访问，但 sub2api 解析不出节点</td><td>检查机场是不是返回了 HTML 登陆页；订阅 token 是否过期；尝试加 <code>&amp;url_type=base64</code></td></tr>
+          <tr><td>HTTP 400 <code>Invalid request</code></td><td>参数格式错误</td><td><code>url</code> 没有 URL 编码；<code>target</code> 拼错（如写成 <code>chash</code>）</td></tr>
+          <tr><td>HTTP 401 <code>Unauthorized</code></td><td>开了 <code>api_mode</code> 但 token 不对</td><td>核对 <code>pref.toml</code> 中 <code>api_access_token</code></td></tr>
+          <tr><td>HTTP 403 <code>Forbidden</code></td><td>触发了访问控制（IP 黑名单 / Referer 校验）</td><td>查 <code>pref.toml</code> 的 <code>managed_config_prefix</code>、CDN 防火墙规则</td></tr>
+          <tr><td>HTTP 404 <code>Not Found</code></td><td>路径写错</td><td>必须是 <code>/sub</code>，不是 <code>/sub/</code> 或 <code>/api/sub</code></td></tr>
+          <tr><td>HTTP 408 / 超时</td><td>抓取上游订阅超时</td><td>服务器到机场网络差；可在 <code>pref.toml</code> 调大 <code>http_timeout</code></td></tr>
+          <tr><td>HTTP 500 <code>Internal Server Error</code></td><td>内部异常</td><td>看 <code>docker logs sub2api</code>；多半是 <code>config</code> 里的规则集 URL 取不到</td></tr>
+          <tr><td>HTTP 502 / 504</td><td>反代到 sub2api 失败</td><td>检查 Nginx <code>proxy_pass</code> 端口；<code>docker ps</code> 看容器是否在跑</td></tr>
+          <tr><td>HTTP 503 <code>Service Unavailable</code></td><td>请求过载或正在重启</td><td>稍后重试；增加并发限制；多副本部署</td></tr>
+          <tr><td><code>RuleSet failed to download</code></td><td>规则集加载失败</td><td>把 <code>config.ini</code> 里的 ruleset 链接逐一在浏览器里访问，换可用源</td></tr>
+          <tr><td><code>Invalid base64</code></td><td>原始订阅不是合法 base64</td><td>在浏览器打开订阅链接看返回的是不是节点列表；可能要带 <code>flag=clash</code></td></tr>
+          <tr><td><code>config download failed</code></td><td><code>config</code> 参数指向的 URL 拉不到</td><td>用浏览器访问该 URL；GitHub raw 注意是否墙</td></tr>
+          <tr><td>Clash <code>unsupported proxy type</code></td><td>有节点协议 Clash 不支持</td><td>升级到 Clash.Meta 内核；或在订阅里 <code>exclude</code> 掉对应节点</td></tr>
+          <tr><td>Surge <code>parser error: line N</code></td><td>Surge 配置有非法字符 / 缺字段</td><td>把 target 改成 <code>surge&amp;ver=4</code>；检查 <code>config.ini</code> 里有没有 Clash 专属字段</td></tr>
+          <tr><td>Shadowrocket"配置文件无效"</td><td>iOS 拿到的不是 HTTPS 或内容不对</td><td>开 HTTPS；把 target 改成 <code>mixed</code> 或 <code>clash</code></td></tr>
+          <tr><td><code>connection reset</code></td><td>客户端连节点失败</td><td>跟 sub2api 无关，节点本身被墙；换节点或换协议</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="troubleshoot">排查思路（按这个顺序查）</h2>
+      <ol class="steps">
+        <li><strong>原始订阅是不是好的？</strong> 浏览器直接打开机场订阅，应该返回一段 base64 或 YAML，不是登录页。</li>
+        <li><strong>sub2api 服务在不在？</strong> 服务器上 <code>curl http://127.0.0.1:25500/version</code> 应该返回版本号。</li>
+        <li><strong>转换链接能否在浏览器打开？</strong> 能拿到一段 YAML/INI 才能继续。</li>
+        <li><strong>客户端能否拉到？</strong> 注意 iOS 必须 HTTPS；公司/学校网络可能拦截自有域名。</li>
+        <li><strong>配置导入了但没节点？</strong> 多半是 <code>config</code> 写法不兼容当前 target；先去掉 <code>config</code> 验证基础链路。</li>
+      </ol>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section>
+      <h2 id="faq">常见问题（FAQ）</h2>
+
+      <details class="faq" open>
+        <summary>Q1. sub2api、subconverter、PatchTick 是同一个东西吗？</summary>
+        <div class="faq-body"><p>核心都是 <strong>subconverter</strong>（tindy2013 开源）。<em>sub2api</em> 和 <em>PatchTick</em> 是社区里基于它的二次封装/部署项目，参数和接口大体一致，本文档以 subconverter 为基准。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q2. 我必须自建吗？能不能用别人的公开实例？</summary>
+        <div class="faq-body"><p>可以但不建议。把订阅交给陌生服务等于把节点告诉它。一台 1 核 512M 的小鸡足够，长期看自建更省心。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q3. 自建之后是不是还需要再买机场？</summary>
+        <div class="faq-body"><p>需要。sub2api <strong>不提供节点</strong>，只是格式翻译，节点仍要从机场获得。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q4. 部署需要什么配置的服务器？</summary>
+        <div class="faq-body"><p>1 核 512MB 起步即可，国内/国外都行。如果要给 iOS 用，记得能解析 80/443，方便申请证书。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q5. 一定要 HTTPS 吗？</summary>
+        <div class="faq-body"><p>iOS 客户端（Shadowrocket / Surge / Quantumult X / Loon / Stash）<strong>强制要求</strong>。Windows / macOS / Android 用 HTTP 也行，但建议统一上 HTTPS。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q6. 浏览器打开转换链接全是乱码，正常吗？</summary>
+        <div class="faq-body"><p>正常。<code>target=clash</code> 输出 YAML，<code>target=v2ray</code> 输出 base64，本来就不适合人类阅读。客户端导入即可。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q7. 转换后节点变少 / 全没了？</summary>
+        <div class="faq-body"><p>常见原因：① 机场返回了 HTML 登录页 → 检查 token；② 你加了 <code>include</code>/<code>exclude</code> 把节点过滤光了；③ 订阅协议比 sub2api 版本新，升级最新镜像。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q8. 为什么节点国旗 emoji 不对？</summary>
+        <div class="faq-body"><p>emoji 是按节点名里的关键词匹配的。如果机场起名古怪（比如 <em>"专线 01"</em>），可以用 <code>rename</code> 改名后再打 emoji。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q9. 能合并多个机场订阅吗？</summary>
+        <div class="faq-body"><p>可以，<code>url=</code> 里把多个订阅用 <code>|</code> 拼接后再整体 URL 编码即可。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q10. 客户端导入后过几天就失效？</summary>
+        <div class="faq-body"><p>大概率是机场原始订阅链接里的 token 有时效。客户端配置 <strong>自动更新</strong>，每天自动重新调用 sub2api，会从机场拿最新节点。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q11. 我能在 sub2api 里看到流量信息吗？</summary>
+        <div class="faq-body"><p>sub2api 不存储流量数据。Clash/Stash 等客户端能显示"已用/剩余/到期"是因为机场会在 HTTP 响应头里返回 <code>subscription-userinfo</code>，sub2api 透传该字段。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q12. 转出来的 Clash 配置我怎么手动改？</summary>
+        <div class="faq-body"><p>不要直接改"导出后的 yaml"，因为下次更新会被覆盖。要么改 <code>config.ini</code>，要么在 Clash 客户端的"覆写/Override"里写补丁。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q13. 安卓 V2RayNG 用 Clash target 行不行？</summary>
+        <div class="faq-body"><p>不行。V2RayNG 不认 Clash YAML，要用 <code>target=v2ray&amp;list=true</code>。如果想要分流体验，建议改用 ClashMeta for Android。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q14. ClashX 和 ClashX Pro 有什么区别？</summary>
+        <div class="faq-body"><p>ClashX 是开源版（已停更），ClashX Pro 是闭源增强版（增强模式更稳）。两者都能吃 sub2api 输出。新机器更推荐 <a href="#use-clash-verge">Clash Verge Rev</a>。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q15. Clash for Windows 已停更，还能用吗？</summary>
+        <div class="faq-body"><p>能用但不推荐长期使用。建议迁移到 <strong>Clash Verge Rev</strong> 或 <strong>Mihomo Party</strong>，sub2api 出的链接两者都吃。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q16. iOS 上 Shadowrocket、Surge、Quantumult X、Loon、Stash 我该选谁？</summary>
+        <div class="faq-body">
+          <ul>
+            <li><strong>Shadowrocket</strong>：便宜、上手快，新人首选。</li>
+            <li><strong>Quantumult X</strong>：复写/重写、脚本能力强。</li>
+            <li><strong>Surge</strong>：最专业，价格也最高，能做企业级网络分析。</li>
+            <li><strong>Loon</strong>：折中选择，插件生态好。</li>
+            <li><strong>Stash</strong>：用 Clash 配置的体验最佳。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Q17. config.ini 里加的 ruleset 太多导致客户端启动慢？</summary>
+        <div class="faq-body"><p>① 把不常用的规则集去掉；② 用 <code>ruleset=...,classical</code> 转换为本地规则；③ Clash.Meta 支持 <code>geosite</code>/<code>geoip</code>，比逐条规则集快很多。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q18. 怎么让 sub2api 自动更新本地规则集？</summary>
+        <div class="faq-body"><p>sub2api 每次被调用都会在内部缓存 <code>config</code> 和 <code>ruleset</code>，缓存时间在 <code>pref.toml</code> 的 <code>cache_config</code>/<code>cache_ruleset</code> 里调。客户端定时更新即可。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q19. 我想给家人朋友共享，怎么做？</summary>
+        <div class="faq-body"><p>把 <code>token</code> 设成不同的字符串发给不同人；或者直接生成一个"短链"指向你的转换链接，方便手机里粘贴。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q20. 转换后能不能让节点按延迟自动分组？</summary>
+        <div class="faq-body"><p>能。<code>config.ini</code> 里把分组类型从 <code>select</code> 改成 <code>url-test</code>（最快） 或 <code>fallback</code>（容灾）即可。客户端也能在 UI 里改。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q21. 用 Cloudflare Workers 中转 sub2api 会不会被官方 ban？</summary>
+        <div class="faq-body"><p>免费 Workers 每天 10 万次请求，订阅转换属于轻量请求，正常使用基本没事。但请勿对外公开链接、避免被滥用。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q22. 转换后的配置在公司网/学校网拉不下来？</summary>
+        <div class="faq-body"><p>公司网络可能拦截了你的域名或非常用端口。① 改用 443 端口 + 标准 HTTPS；② 在客户端里"分享 → 二维码"用 4G 拉取；③ 把配置导出成本地文件传过去。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q23. 调用 sub2api 慢，5~10 秒才返回？</summary>
+        <div class="faq-body"><p>大多数耗时在"拉取上游订阅 + 拉取规则集"。① 让 sub2api 跑在网络好的服务器；② 减少 <code>config.ini</code> 里规则集数量；③ 调大 <code>cache_subscription</code> 让短时间内的请求走缓存。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q24. 节点协议特别新（Hysteria2、TUIC、AnyTLS）转出来不能用？</summary>
+        <div class="faq-body"><p>这些协议需要：① sub2api 是 <strong>1.7+</strong> 版本；② 客户端是 Clash.Meta / sing-box 等支持新协议的内核。老的 Clash Premium / Surge 4 不认。</p></div>
+      </details>
+
+      <details class="faq">
+        <summary>Q25. 我能不能在不联网的内网用？</summary>
+        <div class="faq-body"><p>可以。把 <code>config.ini</code> 和 ruleset 放成本地文件路径（<code>/base/rules/...</code>），原始订阅也准备一份"本地文件"用 <code>url=file:///...</code>。完全不需要外网。</p></div>
+      </details>
+    </section>
+
+    <!-- ============ 其它 ============ -->
+    <section>
+      <h2 id="changelog">更新日志</h2>
+      <table>
+        <thead><tr><th>日期</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>2026-06-03</td><td>文档 v1.0 发布：覆盖 12 款客户端、25 条 FAQ。</td></tr>
+          <tr><td>2025-11-20</td><td>新增 sing-box / Hysteria2 章节。</td></tr>
+          <tr><td>2025-08-12</td><td>补充 Clash Verge Rev、Stash 教程。</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="contact">反馈与支持</h2>
+      <ul>
+        <li>Issue：在你部署 sub2api 的仓库提 issue</li>
+        <li>Telegram：<code>@sub2api_zh</code>（示例）</li>
+        <li>邮件：<code>support@example.com</code>（示例）</li>
+      </ul>
+
+      <hr>
+      <p style="color:var(--text-muted);font-size:13px">
+        本文档基于开源项目 <a href="https://github.com/tindy2013/subconverter" target="_blank" rel="noopener">subconverter</a> 编写，所有商标与软件归各自作者所有。<br>
+        本站仅作技术学习用途，使用代理软件请遵守当地法律法规。
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<script src="assets/script.js"></script>
+</body>
+</html>
