@@ -1,16 +1,18 @@
-# sub2api (PatchTick) 使用文档
+# PatchTick 使用文档
 
-一份面向小白的 sub2api / PatchTick 订阅转换服务使用文档站。
+PatchTick 的中文使用文档站，面向零基础用户，从"如何注册"一步步讲到"客户端接入"。
 
-- 静态站点，无需后端，双击 `index.html` 即可打开
-- 左侧可折叠目录、右上角全文搜索、暗色主题
-- 内含 9 大客户端下载与接入教程、API 参数详解、错误码表、25 条常见问题
+- 纯静态站点，无需后端，双击 `index.html` 即可打开
+- 左侧可折叠目录、右上全文搜索（`/` 或 `Ctrl/Cmd+K`）
+- 内置深浅色主题、移动端抽屉、代码块一键复制
+- 覆盖 12 款主流客户端（Windows / macOS / iOS / Android / Linux / 路由器）
+- 含 30+ 错误代码对照表、25 条常见问题 FAQ
 
 ## 本地预览
 
 ```bash
-# 任选其一
 python3 -m http.server 8080
+# 或
 npx serve .
 ```
 
@@ -18,4 +20,4 @@ npx serve .
 
 ## 部署到 GitHub Pages
 
-把仓库根目录设为 Pages 源即可。
+仓库 Settings → Pages → Source 选择 `main` 分支根目录即可。

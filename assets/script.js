@@ -1,5 +1,5 @@
 /* =========================================================
-   sub2api (PatchTick) 文档脚本
+   PatchTick 文档脚本
    - 侧边栏折叠 / 滚动高亮
    - 全文搜索（基于段落抓取，无需依赖）
    - 代码块复制
@@ -12,14 +12,14 @@
   /* ---------- 主题 ---------- */
   const themeBtn = document.getElementById('theme-toggle');
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('s2a-theme');
+  const savedTheme = localStorage.getItem('pt-theme');
   if (savedTheme) root.setAttribute('data-theme', savedTheme);
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const cur = root.getAttribute('data-theme') === 'dark' ? '' : 'dark';
       if (cur) root.setAttribute('data-theme', cur);
       else root.removeAttribute('data-theme');
-      localStorage.setItem('s2a-theme', cur);
+      localStorage.setItem('pt-theme', cur);
     });
   }
 
